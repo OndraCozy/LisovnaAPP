@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lisovna</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><span></span></div>
+      <div>
+        <h1>Lisovna</h1>
+        <div class="sub" id="sheetName">Přehled zakázek</div>
+      </div>
+    </div>
+    <div class="sync" id="syncBox" title="Stav synchronizace">
+      <span class="dot" id="syncDot"></span><span id="syncText">Načítám…</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost icon" id="btnRefresh" title="Synchronizovat (⌘/Ctrl+R)">
+        <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+      </button>
+      <button class="btn ghost icon" id="btnTheme" title="Světlý / tmavý režim">
+        <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <button class="btn ghost icon" id="btnSettings" title="Nastavení">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+      <button class="btn primary" id="btnNew" title="Nová zakázka (⌘/Ctrl+N)">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Nová zakázka
+      </button>
+    </div>
+  </header>
+
+  <div class="demo-banner" id="demoBanner" hidden>
+    <strong>Demo režim</strong> – zobrazují se ukázková data. Pro napojení na Google tabulku otevři
+    <button class="link" id="demoSettings">Nastavení</button>.
+  </div>
+
+  <section class="stats" id="stats"></section>
+
+  <section class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Hledat titul, zákazníka, barvu, kód… (⌘/Ctrl+F)" autocomplete="off">
+    </div>
+    <div class="spacer"></div>
+    <label class="ctl">
+      <span>Řadit</span>
+      <select id="sortKey"></select>
+      <button class="btn ghost icon sm" id="sortDir" title="Směr řazení"></button>
+    </label>
+    <label class="ctl">
+      <span>Seskupit</span>
+      <select id="groupKey">
+        <option value="">Nic</option>
+        <option value="stav">Stav</option>
+        <option value="zakaznik">Zákazník</option>
+        <option value="tyden">Týden odeslání</option>
+        <option value="barva">Barva</option>
+        <option value="expedice">Expedice</option>
+      </select>
+    </label>
+    <div class="seg" id="viewSeg">
+      <button data-view="table" title="Tabulka"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <button data-view="board" title="Nástěnka podle stavu"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg></button>
+    </div>
+    <div class="menu-wrap">
+      <button class="btn ghost icon" id="btnMore" title="Další"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+    </div>
+  </section>
+  <section class="chipbar">
+    <div class="chips" id="filterChips"></div>
+  </section>
+
+  <main class="content" id="content"></main>
+</div>
+
+<!-- Detail / editace -->
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <form id="form" autocomplete="off">
+    <div class="drawer-head">
+      <div>
+        <div class="eyebrow" id="formEyebrow">Zakázka</div>
+        <h2 id="formTitle">Nová zakázka</h2>
+      </div>
+      <button type="button" class="btn ghost icon" id="btnCloseDrawer" title="Zavřít (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="drawer-body">
+      <div class="status-picker" id="statusPicker"></div>
+
+      <fieldset>
+        <legend>Zakázka</legend>
+        <label class="f wide"><span>Titul *</span><input name="titul" required placeholder="Název alba / titulu"></label>
+        <label class="f wide"><span>Zákazník</span><input name="zakaznik" list="dl-zakaznik" placeholder="Label / kapela / vydavatel"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Lisování</legend>
+        <label class="f"><span>Počet ks</span><input name="ks" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label class="f"><span>Vylisováno ks</span><input name="lisovano" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label class="f"><span>Barva</span><input name="barva" list="dl-barva" placeholder="např. černá, transparent red"></label>
+        <label class="f"><span>Kód barvy</span><input name="kodBarvy" list="dl-kodBarvy" placeholder="např. CB-01"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Balení a expedice</legend>
+        <label class="f"><span>Pytlík</span><input name="obal" list="dl-obal" placeholder="antistatický, papírový…"></label>
+        <label class="f"><span>Kompletace</span><input name="kompletace" list="dl-kompletace" placeholder="obal + insert + fólie…"></label>
+        <label class="f wide"><span>Expedice</span><input name="expedice" list="dl-expedice" placeholder="PPL, osobní odběr, paleta…"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Termíny</legend>
+        <label class="f"><span>Objednávka přišla</span><input name="prijato" type="date"></label>
+        <label class="f"><span>Odeslat do</span><input name="termin" type="date"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Poznámka</legend>
+        <label class="f wide"><textarea name="poznamka" rows="4" placeholder="Cokoli důležitého pro lis, kompletaci nebo expedici…"></textarea></label>
+      </fieldset>
+      <div class="meta" id="formMeta"></div>
+    </div>
+    <div class="drawer-foot">
+      <button type="button" class="btn danger ghost" id="btnDelete">Smazat</button>
+      <div class="spacer"></div>
+      <button type="button" class="btn ghost" id="btnCancel">Zrušit</button>
+      <button type="submit" class="btn primary" id="btnSave">Uložit</button>
+    </div>
+  </form>
+</aside>
+<div id="datalists"></div>
+
+<!-- Nastavení -->
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal" role="dialog" aria-labelledby="setTitle">
+    <h2 id="setTitle">Nastavení připojení</h2>
+    <p class="muted">Aplikace čte a zapisuje data přes Apps Script ve tvé Google tabulce. Návod je v souboru README.</p>
+    <label class="f wide"><span>URL webové aplikace (končí na /exec)</span><input id="setUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label class="f wide"><span>Heslo (TOKEN ze skriptu)</span><input id="setToken" type="password"></label>
+    <label class="f"><span>Automatická synchronizace</span>
+      <select id="setInterval">
+        <option value="10">každých 10 s</option>
+        <option value="20">každých 20 s</option>
+        <option value="30">každých 30 s</option>
+        <option value="60">každou minutu</option>
+        <option value="300">každých 5 minut</option>
+      </select>
+    </label>
+    <div class="test-result" id="testResult"></div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="btnTest">Otestovat spojení</button>
+      <div class="spacer"></div>
+      <button class="btn ghost" id="btnSetCancel">Zavřít</button>
+      <button class="btn primary" id="btnSetSave">Uložit</button>
+    </div>
+  </div>
+</div>
+
+<div class="popover" id="popover" hidden></div>
+<div class="toasts" id="toasts"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

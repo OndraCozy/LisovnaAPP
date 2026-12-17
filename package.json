@@ -1,0 +1,39 @@
+{
+  "name": "lisovna",
+  "productName": "Lisovna",
+  "version": "1.0.0",
+  "description": "Přehled zakázek lisovny LP desek synchronizovaný s Google tabulkou",
+  "main": "main.js",
+  "author": "Lisovna",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:mac": "electron-builder --mac dir --universal --publish never",
+    "dist:win": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "cz.lisovna.app",
+    "productName": "Lisovna",
+    "files": ["main.js", "preload.js", "renderer/**/*"],
+    "directories": { "buildResources": "build", "output": "dist" },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "identity": null
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Lisovna-Setup-${version}.exe"
+    },
+    "portable": { "artifactName": "Lisovna-Portable-${version}.exe" }
+  }
+}
